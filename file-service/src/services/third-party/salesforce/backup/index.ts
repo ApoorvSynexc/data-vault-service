@@ -1,4 +1,7 @@
+import { JOB_OBJECT_FILE_STATUS } from "../../../../constant";
+import { IBackupObject } from "../../../../models";
 import { buildFilesS3Keys, toSafeFileName } from "../../../../utils/helper";
+import { updateBackupJobObject } from "../../../backup-job";
 import { uploadToS3 } from "../../s3";
 import { ICrmFilesJobContext } from "../../types"
 import { getContentAsset, getContentBinary, getContentDocument, getContentDocumentLinks, getContentVersion, IContentVersion } from "../attachments";
@@ -6,10 +9,11 @@ import { SalesforceTokens } from "../common";
 
 interface IBackupFileContent extends ICrmFilesJobContext {
     rows: Record<string, string>[]
+    object: IBackupObject
 }
 
 const updateBackupFiles = async (context: IBackupFileContent) => {
-    const { job, backupConfig, source, destination, rows } = context;
+    const { job, backupConfig, source, destination, object, rows } = context;
     const { backupJobId } = job;
     if (!rows.length) return;
     const recordsIds = rows.map((r) => r.Id);
@@ -47,6 +51,8 @@ const updateBackupFiles = async (context: IBackupFileContent) => {
         JSON.stringify(contentDocumentLinks.records),
         'application/json'
     );
+    await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileStatus: JOB_OBJECT_FILE_STATUS.contentLinkCompleted });
+
 
     const contentDocument = await getContentDocument(salesforce, contentDocumentIds);
     if (!contentDocument.records.length) return;
@@ -56,6 +62,8 @@ const updateBackupFiles = async (context: IBackupFileContent) => {
         JSON.stringify(contentDocument.records),
         'application/json'
     );
+    await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileStatus: JOB_OBJECT_FILE_STATUS.contentDocumentCompleted });
+
 
     const contentDocumentAsset = await getContentAsset(salesforce, contentDocumentIds);
     if (!contentDocumentAsset.records.length) return;
@@ -65,6 +73,7 @@ const updateBackupFiles = async (context: IBackupFileContent) => {
         JSON.stringify(contentDocumentAsset.records),
         'application/json'
     );
+    await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileStatus: JOB_OBJECT_FILE_STATUS.contentAssetCompleted });
 
     let contentVersions: IContentVersion[] = [];
     let nextCursor;
@@ -81,6 +90,7 @@ const updateBackupFiles = async (context: IBackupFileContent) => {
         JSON.stringify(contentVersions),
         'application/json'
     );
+    await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileStatus: JOB_OBJECT_FILE_STATUS.contentVersionCompleted });
 
     for (const contentVersion of contentVersions) {
         const recordFiles = filesKeys.files(contentVersion.ContentDocumentId);
@@ -92,7 +102,9 @@ const updateBackupFiles = async (context: IBackupFileContent) => {
             : `${recordFiles.versions}/${contentVersion.Id}`;
         const binary = await getContentBinary(salesforce, contentVersion.Id);
         await uploadToS3(destination, `${fileFolder}/${fileName}`, binary);
+        await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileLastContentBinaryId: contentVersion.Id });
     }
+    await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileStatus: JOB_OBJECT_FILE_STATUS.contentBinaryCompleted });
 }
 
 export {
