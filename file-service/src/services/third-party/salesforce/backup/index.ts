@@ -102,7 +102,7 @@ const updateBackupFiles = async (context: IBackupFileContent) => {
             : `${recordFiles.versions}/${contentVersion.Id}`;
         const binary = await getContentBinary(salesforce, contentVersion.Id);
         await uploadToS3(destination, `${fileFolder}/${fileName}`, binary);
-        await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileLastContentBinaryId: contentVersion.Id });
+        await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileLastContentBinaryId: contentVersion.Id, fileProcessedContentDocument: 1 });
     }
     await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileStatus: JOB_OBJECT_FILE_STATUS.contentBinaryCompleted });
 }

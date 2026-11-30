@@ -43,11 +43,22 @@ const updateBackupJobObject = async (params: UpdateBackupJobObjectParams): Promi
     ':objectId': objectId,
   };
 
+  // Counters are added to the stored value instead of replacing it.
+  const incrementFields = ['fileProcessedContentDocument'];
+
   Object.entries(fields).forEach(([field, value]) => {
-    if (value !== undefined) {
-      expressionParts.push(`#object[${objectIndex}].#${field} = :${field}`);
-      expressionNames[`#${field}`] = field;
-      expressionValues[`:${field}`] = value;
+    if (value === undefined) return;
+
+    const path = `#object[${objectIndex}].#${field}`;
+    expressionNames[`#${field}`] = field;
+    expressionValues[`:${field}`] = value;
+
+    if (incrementFields.includes(field)) {
+      // if_not_exists starts the counter at 0 when the field is missing.
+      expressionParts.push(`${path} = if_not_exists(${path}, :zero) + :${field}`);
+      expressionValues[':zero'] = 0;
+    } else {
+      expressionParts.push(`${path} = :${field}`);
     }
   });
 
