@@ -105,6 +105,7 @@ export interface IBackupObject {
   schemaChange?: boolean;
 
   //files backup
+  fileStatus: string;
   fileLastS3Key: string;
   fileLastRecordId: string;
   fileLastContentBinaryId: string;

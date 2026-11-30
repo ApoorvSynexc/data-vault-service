@@ -25,6 +25,36 @@ const CRM_NAME = {
   salesforce: 'salesforce',
 };
 
+// Per-object/per-item progress inside a job's object[]/objects[] array —
+// copied from backup-service/src/constant/index.ts.
+const JOB_OBJECT_STATUS = {
+  fileBackupInProgress: 'FILE_BACKUP_IN_PROGRESS',
+  fileBackupInCompleted: 'FILE_BACKUP_IN_COMPLETED',
+  fileBackupInFailed: 'FILE_BACKUP_IN_FAILED',
+
+  failed: 'FAILED',
+};
+
+const JOB_OBJECT_FILE_STATUS = {
+  recordInProgress: 'RECORD_IN_PROGRESS',
+  recordInFetched: 'RECORD_FETCHED',
+
+  contentLinkInProgress: 'CONTENT_LINK_IN_PROGRESS',
+  contentLinkCompleted: 'CONTENT_LINK_IN_COMPLETED',
+
+  contentDocumentInProgress: 'CONTENT_DOCUMENT_IN_PROGRESS',
+  contentDocumentCompleted: 'CONTENT_DOCUMENT_IN_COMPLETED',
+
+  contentAssetInProgress: 'CONTENT_ASSET_IN_PROGRESS',
+  contentAssetCompleted: 'CONTENT_ASSET_IN_COMPLETED',
+
+  contentVersionInProgress: 'CONTENT_VERSION_IN_PROGRESS',
+  contentVersionCompleted: 'CONTENT_VERSION_IN_COMPLETED',
+
+  contentBinaryInProgress: 'CONTENT_BINARY_IN_PROGRESS',
+  contentBinaryCompleted: 'CONTENT_BINARY_IN_Completed',
+}
+
 // DynamoDB table names
 const BACKUP_JOB_TABLE = `${NODE_ENV_PREFIX}-${process.env.BACKUP_JOB_TABLE || 'data-vault-backup-jobs'}`;
 const BACKUP_CONFIG_TABLE = `${NODE_ENV_PREFIX}-${process.env.BACKUP_CONFIG_TABLE || 'data-vault-backup-configs'}`;
@@ -39,6 +69,8 @@ export {
   BACKUP_CONFIG_TABLE,
   LANGUAGE,
   CRM_NAME,
+  JOB_OBJECT_STATUS,
+  JOB_OBJECT_FILE_STATUS,
   SALESFORCE_API_VERSION,
   CORE_SERVICE,
   INTERNAL_SECRET,
