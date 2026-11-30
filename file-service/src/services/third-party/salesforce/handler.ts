@@ -40,7 +40,7 @@ export const salesforceHandler: ICrmFilesHandler = {
             }
 
             if (rows.length >= 2) {
-              await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileLastRecordId: row.Id });
+              await updateBackupJobObject({ backupJobId: job.backupJobId, objectId: object.id, fileStatus: JOB_OBJECT_FILE_STATUS.contentLinkInProgress, fileLastRecordId: row.Id });
               await updateBackupFiles({ job, backupConfig, source, destination, object, rows });
               rows = [];
             }
