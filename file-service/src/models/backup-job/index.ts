@@ -103,6 +103,12 @@ export interface IBackupObject {
   rangesDone?: number;
   safeRangeSize?: number;
   schemaChange?: boolean;
+
+  //files backup
+  fileLastS3Key: string;
+  fileLastRecordId: string;
+  fileLastContentBinaryId: string;
+  fileProcessedContentDocument: number;
 }
 
 export interface ISource {

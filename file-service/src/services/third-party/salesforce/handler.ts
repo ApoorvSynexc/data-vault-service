@@ -28,7 +28,7 @@ export const salesforceHandler: ICrmFilesHandler = {
         let rows: Record<string, string>[] = [];
         for (const key of page.keys) {
           const fileStream = await downloadFromS3(destination, key);
-
+          
           for await (const row of parseCsvStream(fileStream)) {
 
             if (['001dN0000166firQAA', '001dN0000166fm4QAA'].includes(row.Id)) {

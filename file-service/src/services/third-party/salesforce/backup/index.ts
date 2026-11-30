@@ -74,14 +74,13 @@ const updateBackupFiles = async (context: IBackupFileContent) => {
         contentVersions.push(...result.records);
         nextCursor = result.nextRecordsUrl;
     } while (nextCursor);
-    if (contentVersions.length) {
-        await uploadToS3(
-            destination,
-            `${filesKeys.mapping.contentVersion}/${Date.now()}.json`,
-            JSON.stringify(contentVersions),
-            'application/json'
-        );
-    }
+    if (!contentVersions.length) return;
+    await uploadToS3(
+        destination,
+        `${filesKeys.mapping.contentVersion}/${Date.now()}.json`,
+        JSON.stringify(contentVersions),
+        'application/json'
+    );
 
     for (const contentVersion of contentVersions) {
         const recordFiles = filesKeys.files(contentVersion.ContentDocumentId);
